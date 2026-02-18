@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlantWatch — Your plants can't talk. PlantWatch can.</title>
+  <meta name="description" content="Instant plant ID and health diagnosis — free. Point your camera, get answers." />
+  <meta property="og:title" content="PlantWatch — Your plants can't talk. PlantWatch can." />
+  <meta property="og:description" content="Instant plant ID and health diagnosis — free." />
+  <meta property="og:type" content="website" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-dark: #1a3d2b;
+      --green-mid: #2d6a4f;
+      --green-accent: #4caf78;
+      --green-light: #74c69d;
+      --cream: #f5f0e8;
+      --cream-dark: #ede7d9;
+      --text-dark: #1a2e1a;
+      --text-muted: #5a7a5a;
+      --white: #ffffff;
+      --radius: 14px;
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      background: var(--cream);
+      color: var(--text-dark);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ===== NAV ===== */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      background: rgba(26, 61, 43, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--white);
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+    }
+
+    .nav-logo-icon {
+      width: 28px;
+      height: 28px;
+      background: var(--green-accent);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .nav-cta {
+      background: var(--green-accent);
+      color: var(--white);
+      border: none;
+      border-radius: 50px;
+      padding: 9px 20px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .nav-cta:hover { background: var(--green-light); transform: translateY(-1px); }
+
+    /* ===== HERO ===== */
+    .hero {
+      min-height: 100vh;
+      background: linear-gradient(160deg, var(--green-dark) 0%, #0d2318 40%, #1a3d2b 70%, #2d5a3d 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 24px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Decorative leaf shapes */
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      border-radius: 60% 40% 70% 30% / 50% 60% 40% 50%;
+      background: rgba(76, 175, 120, 0.08);
+      top: -100px;
+      right: -100px;
+      animation: float 12s ease-in-out infinite;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      width: 350px;
+      height: 350px;
+      border-radius: 40% 60% 30% 70% / 60% 40% 60% 40%;
+      background: rgba(76, 175, 120, 0.06);
+      bottom: -50px;
+      left: -80px;
+      animation: float 15s ease-in-out infinite reverse;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(8deg); }
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(76, 175, 120, 0.2);
+      border: 1px solid rgba(76, 175, 120, 0.4);
+      color: var(--green-light);
+      border-radius: 50px;
+      padding: 6px 16px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 6vw, 3.8rem);
+      font-weight: 800;
+      color: var(--white);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      max-width: 720px;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero h1 span {
+      color: var(--green-accent);
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      color: rgba(255,255,255,0.75);
+      max-width: 520px;
+      margin-bottom: 44px;
+      position: relative;
+      z-index: 1;
+      line-height: 1.7;
+    }
+
+    .hero-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--green-accent);
+      color: var(--white);
+      border: none;
+      border-radius: 50px;
+      padding: 16px 30px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+      box-shadow: 0 4px 24px rgba(76, 175, 120, 0.4);
+    }
+
+    .btn-primary:hover {
+      background: var(--green-light);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(76, 175, 120, 0.5);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.45);
+      border: 1.5px solid rgba(255,255,255,0.15);
+      border-radius: 50px;
+      padding: 16px 30px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: not-allowed;
+      text-decoration: none;
+    }
+
+    .btn-icon {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .hero-note {
+      margin-top: 28px;
+      color: rgba(255,255,255,0.4);
+      font-size: 0.82rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ===== SECTION BASE ===== */
+    section {
+      padding: 90px 24px;
+    }
+
+    .section-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      display: inline-block;
+      background: rgba(76, 175, 120, 0.12);
+      color: var(--green-mid);
+      border-radius: 50px;
+      padding: 5px 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      margin-bottom: 16px;
+      color: var(--green-dark);
+    }
+
+    .section-sub {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 560px;
+      line-height: 1.7;
+    }
+
+    /* ===== HOW IT WORKS ===== */
+    #how-it-works {
+      background: var(--white);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+      margin-top: 52px;
+    }
+
+    .step-card {
+      background: var(--cream);
+      border-radius: var(--radius);
+      padding: 36px 28px;
+      position: relative;
+      border: 1.5px solid var(--cream-dark);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .step-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(26, 61, 43, 0.08);
+    }
+
+    .step-number {
+      position: absolute;
+      top: 20px;
+      right: 24px;
+      font-size: 3rem;
+      font-weight: 900;
+      color: rgba(76, 175, 120, 0.15);
+      line-height: 1;
+      letter-spacing: -0.05em;
+    }
+
+    .step-emoji {
+      font-size: 2.4rem;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .step-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin-bottom: 10px;
+    }
+
+    .step-desc {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    /* ===== FEATURES ===== */
+    #features {
+      background: var(--cream);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-top: 52px;
+    }
+
+    .feature-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 28px;
+      border: 1.5px solid var(--cream-dark);
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px rgba(26, 61, 43, 0.07);
+    }
+
+    .feature-icon {
+      font-size: 1.8rem;
+      flex-shrink: 0;
+      width: 48px;
+      height: 48px;
+      background: rgba(76, 175, 120, 0.1);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .feature-content h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin-bottom: 6px;
+    }
+
+    .feature-content p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* ===== TESTIMONIALS ===== */
+    #testimonials {
+      background: var(--green-dark);
+    }
+
+    #testimonials .section-label {
+      background: rgba(76, 175, 120, 0.2);
+      color: var(--green-accent);
+    }
+
+    #testimonials .section-title {
+      color: var(--white);
+    }
+
+    #testimonials .section-sub {
+      color: rgba(255,255,255,0.6);
+    }
+
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-top: 52px;
+    }
+
+    .testimonial-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius);
+      padding: 28px;
+      transition: transform 0.2s;
+    }
+
+    .testimonial-card:hover {
+      transform: translateY(-3px);
+      background: rgba(255,255,255,0.09);
+    }
+
+    .testimonial-stars {
+      color: #f4c430;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+      letter-spacing: 2px;
+    }
+
+    .testimonial-quote {
+      font-size: 0.98rem;
+      color: rgba(255,255,255,0.85);
+      line-height: 1.7;
+      margin-bottom: 18px;
+      font-style: italic;
+    }
+
+    .testimonial-author {
+      font-size: 0.85rem;
+      color: var(--green-accent);
+      font-weight: 600;
+    }
+
+    /* ===== CTA SECTION ===== */
+    #cta {
+      background: linear-gradient(135deg, #2d6a4f 0%, var(--green-dark) 100%);
+      text-align: center;
+    }
+
+    #cta .section-title {
+      color: var(--white);
+    }
+
+    #cta .section-sub {
+      color: rgba(255,255,255,0.7);
+      margin: 0 auto 40px;
+    }
+
+    .cta-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+    }
+
+    .ios-note {
+      margin-top: 20px;
+      color: rgba(255,255,255,0.45);
+      font-size: 0.85rem;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: #0d1f16;
+      padding: 36px 24px;
+      text-align: center;
+    }
+
+    .footer-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255,255,255,0.7);
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+    }
+
+    .footer-logo-icon {
+      width: 24px;
+      height: 24px;
+      background: var(--green-accent);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .footer-links a {
+      color: rgba(255,255,255,0.45);
+      font-size: 0.85rem;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--green-accent); }
+
+    .footer-copy {
+      color: rgba(255,255,255,0.3);
+      font-size: 0.82rem;
+    }
+
+    /* ===== TIKTOK BADGE ===== */
+    .tiktok-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 50px;
+      padding: 5px 14px;
+      color: rgba(255,255,255,0.55);
+      font-size: 0.82rem;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .tiktok-badge:hover {
+      background: rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.85);
+    }
+
+    /* ===== DIVIDER LEAF ===== */
+    .leaf-divider {
+      text-align: center;
+      font-size: 1.5rem;
+      opacity: 0.3;
+      margin: 0;
+      line-height: 1;
+      padding: 4px 0;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 600px) {
+      nav { padding: 14px 16px; }
+      section { padding: 70px 20px; }
+      .hero { padding: 100px 20px 70px; }
+      .footer-inner { flex-direction: column; align-items: center; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="#">
+      <div class="nav-logo-icon">🌿</div>
+      PlantWatch
+    </a>
+    <a class="nav-cta" href="https://play.google.com/store/apps/details?id=com.gduplessy.plantwatch" target="_blank" rel="noopener">
+      Get the App
+    </a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="hero-badge">🌱 Free on Android · iOS Coming Soon</div>
+    <h1>Your plants can't talk.<br><span>PlantWatch can.</span></h1>
+    <p class="hero-sub">
+      Instant plant ID and health diagnosis — free. Point your camera, get answers in seconds.
+    </p>
+    <div class="hero-buttons">
+      <a
+        class="btn-primary"
+        href="https://play.google.com/store/apps/details?id=com.gduplessy.plantwatch"
+        target="_blank"
+        rel="noopener"
+      >
+        <!-- Google Play icon -->
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3.18 23.5c.28.16.6.24.93.21l.1-.04L13.66 14 10 10.34 3.18 23.5z"/>
+          <path d="M22.3 10.3l-2.94-1.68-3.66 3.37 3.66 3.66 2.97-1.7c.85-.48.85-1.67-.03-2.65z"/>
+          <path d="M1.5 1.27C1.19 1.6 1 2.09 1 2.74v18.51c0 .65.19 1.14.51 1.47L2.18 23 13 12.16 2.18 1.27H1.5z"/>
+          <path d="M13.66 10l-9.45-9.45-.1-.05a1.27 1.27 0 00-.93.21L13.66 10z"/>
+        </svg>
+        Download on Google Play
+      </a>
+      <span class="btn-secondary">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98l-.09.06c-.22.14-2.18 1.27-2.16 3.8.03 3.02 2.65 4.03 2.68 4.04l-.07.28zM13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
+        </svg>
+        Coming Soon to iOS
+      </span>
+    </div>
+    <p class="hero-note">Free forever for core features · No signup required</p>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how-it-works">
+    <div class="section-inner">
+      <div class="section-label">How It Works</div>
+      <h2 class="section-title">Three steps.<br>Zero guessing.</h2>
+      <p class="section-sub">No plant degree required. Just point and let AI do the hard part.</p>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-number">01</span>
+          <span class="step-emoji">📷</span>
+          <h3 class="step-title">Point your camera</h3>
+          <p class="step-desc">Snap any plant — in your home, garden, or out in the wild. PlantWatch handles the rest.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-number">02</span>
+          <span class="step-emoji">🔍</span>
+          <h3 class="step-title">Get instant ID + diagnosis</h3>
+          <p class="step-desc">Our AI identifies the species and scans for health issues — overwatering, pests, disease, deficiencies — in seconds.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-number">03</span>
+          <span class="step-emoji">💊</span>
+          <h3 class="step-title">Follow the fix</h3>
+          <p class="step-desc">Get a personalized care plan: watering schedule, light needs, treatment steps. Save your plant. Repeat.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="section-inner">
+      <div class="section-label">Features</div>
+      <h2 class="section-title">Everything your<br>plant needs.</h2>
+      <p class="section-sub">Built for plant parents who want answers, not textbooks.</p>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🌿</div>
+          <div class="feature-content">
+            <h3>Identify any plant instantly</h3>
+            <p>From common houseplants to rare tropicals — PlantWatch has seen them all. Name, family, origin, care profile.</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🩺</div>
+          <div class="feature-content">
+            <h3>Diagnose health issues</h3>
+            <p>Overwatering, root rot, pest infestations, nutrient deficiencies — spotted before they kill your plant.</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📅</div>
+          <div class="feature-content">
+            <h3>Personalized care schedules</h3>
+            <p>Watering reminders, fertilizing tips, and seasonal care — tailored to your exact plant and environment.</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🤖</div>
+          <div class="feature-content">
+            <h3>AI that gets smarter</h3>
+            <p>The more you use it, the better it gets. Our models improve continuously from real-world plant data.</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">✅</div>
+          <div class="feature-content">
+            <h3>Free forever (core features)</h3>
+            <p>Scan, identify, and diagnose at no cost. Upgrade to unlock advanced AI recognition for edge cases and rare species.</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📱</div>
+          <div class="feature-content">
+            <h3>Built for mobile</h3>
+            <p>Take it outside. Use it at the nursery. Your whole plant collection in your pocket, always up-to-date.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section id="testimonials">
+    <div class="section-inner">
+      <div class="section-label">What Plant Parents Say</div>
+      <h2 class="section-title">Real plants.<br>Real results.</h2>
+      <p class="section-sub">From mystery plants at nurseries to dying fiddle-leafs — PlantWatch delivers.</p>
+
+      <div class="testimonials-grid">
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-quote">"I thought my fiddle-leaf was dying and I had no idea why. PlantWatch diagnosed root rot in literally 10 seconds. I would have lost that plant without it."</p>
+          <div class="testimonial-author">@planttokuser</div>
+        </div>
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-quote">"Bought a mystery plant at the nursery. Scanned it before I even got to the car — knew exactly what it was, how much light it needs, everything."</p>
+          <div class="testimonial-author">@houseplantdad</div>
+        </div>
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-quote">"My succulents kept dying and I could not figure out why. Turns out I was watering them 3x more than they needed. PlantWatch showed me instantly."</p>
+          <div class="testimonial-author">@plantmom_nyc</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="cta">
+    <div class="section-inner" style="text-align:center;">
+      <div class="section-label" style="background:rgba(76,175,120,0.2);color:var(--green-accent);">Get Started Free</div>
+      <h2 class="section-title" style="max-width:600px;margin:0 auto 16px;">Stop guessing.<br>Start growing.</h2>
+      <p class="section-sub" style="max-width:480px;">
+        Your plants deserve better than a YouTube rabbit hole at midnight. Download PlantWatch and know exactly what's wrong in seconds.
+      </p>
+
+      <div class="cta-buttons">
+        <a
+          class="btn-primary"
+          href="https://play.google.com/store/apps/details?id=com.gduplessy.plantwatch"
+          target="_blank"
+          rel="noopener"
+          style="font-size:1.05rem;padding:18px 34px;"
+        >
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3.18 23.5c.28.16.6.24.93.21l.1-.04L13.66 14 10 10.34 3.18 23.5z"/>
+            <path d="M22.3 10.3l-2.94-1.68-3.66 3.37 3.66 3.66 2.97-1.7c.85-.48.85-1.67-.03-2.65z"/>
+            <path d="M1.5 1.27C1.19 1.6 1 2.09 1 2.74v18.51c0 .65.19 1.14.51 1.47L2.18 23 13 12.16 2.18 1.27H1.5z"/>
+            <path d="M13.66 10l-9.45-9.45-.1-.05a1.27 1.27 0 00-.93.21L13.66 10z"/>
+          </svg>
+          Download on Google Play
+        </a>
+      </div>
+      <p class="ios-note">🍎 iOS coming soon — join the waitlist on TikTok <a href="https://www.tiktok.com/@plantwatchapp" target="_blank" rel="noopener" style="color:var(--green-accent);text-decoration:none;">@plantwatchapp</a></p>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <a class="footer-logo" href="#">
+        <div class="footer-logo-icon">🌿</div>
+        PlantWatch
+      </a>
+      <div class="footer-links">
+        <a href="https://www.tiktok.com/@plantwatchapp" target="_blank" rel="noopener">TikTok @plantwatchapp</a>
+        <a href="https://play.google.com/store/apps/details?id=com.gduplessy.plantwatch" target="_blank" rel="noopener">Google Play</a>
+        <a href="#">Privacy Policy</a>
+      </div>
+      <p class="footer-copy">© 2026 PlantWatch. All rights reserved.</p>
+    </div>
+  </footer>
+
+</body>
+</html>
